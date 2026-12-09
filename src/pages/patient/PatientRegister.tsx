@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { User, Mail, Phone, Eye, EyeOff } from "lucide-react";
+import { Mail, Eye, EyeOff } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 import img from "../../../Public/Screenshot 2024-11-21 160510_processed.png";
@@ -43,7 +43,7 @@ export default function PatientRegister() {
         handleSubmit,
         watch,
         formState: { errors },
-        trigger,
+
     } = useForm<PatientFormData>();
     //________________________________________________________________________________________________________________________________
     // Next step handler

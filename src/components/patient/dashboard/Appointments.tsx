@@ -30,7 +30,7 @@ export function Appointments() {
         totalPages,
         nextPage,
         prevPage,
-        setPage,
+
         refetch,
     } = useAppointments(1, 10);
 

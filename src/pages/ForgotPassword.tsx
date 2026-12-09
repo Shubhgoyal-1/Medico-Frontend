@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { User, Lock, Stethoscope, Eye, EyeOff, Mail, KeyRound } from "lucide-react";

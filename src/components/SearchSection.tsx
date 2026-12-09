@@ -5,7 +5,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import statesWithCities from "@/constants/stateWithCities";
 import { Doctor, Hospital } from "./patient/dashboard/types";
 import axios from "axios";
-import { ArrowLeft, Search, Filter, Stethoscope, Building2, MapPin, X } from "lucide-react";
+import { Search, Filter, Stethoscope, Building2, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { API } from "@/config/api";

@@ -1,4 +1,3 @@
-import React from 'react';
 import { LucideIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 interface VitalCardProps {

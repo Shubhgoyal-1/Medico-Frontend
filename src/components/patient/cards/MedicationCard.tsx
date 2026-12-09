@@ -1,4 +1,3 @@
-import React from 'react';
 import { Pill, Clock, Calendar, AlertCircle } from 'lucide-react';
 
 interface MedicationCardProps {

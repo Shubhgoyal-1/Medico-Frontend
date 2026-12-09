@@ -1,4 +1,3 @@
-import React from 'react';
 import { Building2, MapPin, ArrowRight } from 'lucide-react';
 
 export function HospitalCard({ name, address, onClick }: any) {

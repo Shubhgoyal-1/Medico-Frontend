@@ -27,7 +27,7 @@ import { API } from "@/config/api";
 //     city: "City A",
 // }
 const patient = {
-    "avatarUrl":"/public/alternate.jpeg",
+    "avatarUrl":"/alternate.jpeg",
     "name": "hello",
 }
 
@@ -74,7 +74,7 @@ export function Hospital() {
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-4">
                                 <img
-                                    src={patient?.avatarUrl || "/public/alternate.jpeg"}
+                                    src={patient?.avatarUrl || "/alternate.jpeg"}
                                     alt="Patient"
                                     className="w-12 h-12 rounded-full object-cover"
                                 />

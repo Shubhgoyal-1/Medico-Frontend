@@ -1,4 +1,3 @@
-import React from "react";
 import { FileText, Download, Eye, User, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Report } from "../dashboard/types";
 

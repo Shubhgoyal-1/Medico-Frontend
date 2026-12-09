@@ -3,8 +3,8 @@ import { RouteFallback } from '@/components/common/RouteFallback';
 import { useUserProfile } from '@/context/UserProfileContext';
 import {
   LayoutDashboard, Calendar, FileText, Pill, ClipboardList, Droplets,
-  Phone, MapPin, User, ShieldAlert, HeartPulse, Plus,
-  CheckCircle2, CalendarDays, ExternalLink, Activity, ArrowRight, Clock
+  Phone, MapPin, User, Plus,
+  ExternalLink, ArrowRight, Clock
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMedications } from '@/hooks/useMedications';
@@ -25,45 +25,10 @@ const tabs = [
 
 type TabId = typeof tabs[number]['id'];
 
-const sampleMedications = [
-  {
-    _id: "sample-1",
-    medicationId: { _id: "med-1", name: "Amoxicillin Trihydrate" },
-    dosage: "500 mg",
-    frequency: "2 times a day",
-    time: "after_meals",
-    active: true,
-  },
-  {
-    _id: "sample-2",
-    medicationId: { _id: "med-2", name: "Metformin HCl" },
-    dosage: "850 mg",
-    frequency: "Once daily",
-    time: "with_breakfast",
-    active: true,
-  },
-  {
-    _id: "sample-3",
-    medicationId: { _id: "med-3", name: "Atorvastatin Calcium" },
-    dosage: "20 mg",
-    frequency: "Once at night",
-    time: "before_sleep",
-    active: true,
-  },
-  {
-    _id: "sample-4",
-    medicationId: { _id: "med-4", name: "Pantoprazole Sodium" },
-    dosage: "40 mg",
-    frequency: "Once daily",
-    time: "before_breakfast",
-    active: true,
-  },
-];
-
 export function PatientDashboard() {
   const { patient, status } = useUserProfile();
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [waterGlasses, setWaterGlasses] = useState(0);
+  const [, setWaterGlasses] = useState(0);
   const navigate = useNavigate();
   const { medications, loadingMedication } = useMedications(1, 20, "active");
   const activeMedications = (medications && medications.length > 0)
@@ -118,15 +83,6 @@ export function PatientDashboard() {
 
     return () => clearInterval(interval);
   }, [patient?._id]);
-
-  const updateWaterGlasses = (newCount: number) => {
-    const count = Math.max(0, newCount);
-    setWaterGlasses(count);
-    if (patient?._id) {
-      const todayStr = new Date().toLocaleDateString('en-CA');
-      localStorage.setItem(`medico_water_${patient._id}`, JSON.stringify({ count, date: todayStr }));
-    }
-  };
 
   const renderTabContent = () => {
     switch (activeTab) {

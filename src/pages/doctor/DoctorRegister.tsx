@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { User, Mail, Phone, Eye, EyeOff } from "lucide-react";
+import { Mail, Eye, EyeOff } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 import img from "../../../Public/Screenshot 2024-11-21 160510_processed.png";
@@ -49,7 +49,6 @@ export default function DoctorRegister() {
     const [step, setStep] = useState(1);
     const [workplaceType, setWorkplaceType] = useState<"hospital" | "clinic">("hospital");
     const [stateValue, setStateValue] = useState<string>("");
-    const [cityValue, setCityValue] = useState<string>("");
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     // const [hospitals, setHospitals] = useState<string[]>([]);
@@ -59,7 +58,7 @@ export default function DoctorRegister() {
         handleSubmit,
         watch,
         formState: { errors },
-        trigger,
+
     } = useForm<DoctorFormData>({
         defaultValues: {
             workplace: { type: "hospital" },
@@ -85,9 +84,7 @@ export default function DoctorRegister() {
     const state = watch('hospitalState') || ""
     const city = watch('hospitalCity') || ""
 
-    const { hospitals, error, loading } = useHospitals(state, city)
-    console.log("called")
-    console.log(hospitals)
+    const { hospitals } = useHospitals(state, city)
 
     // Final submit
     const onSubmit = async (data: DoctorFormData) => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { HealthRecord } from '../../HealthRecord'
 import { useRecords } from '@/hooks/useRecords';
 import { FileText, Download, Filter, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';

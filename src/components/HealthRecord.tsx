@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FileText, Calendar, User, ChevronDown, ChevronUp, CheckCircle2, Clock } from 'lucide-react';
 import { Record } from './patient/dashboard/types';
 
@@ -42,7 +42,7 @@ export function HealthRecord({ condition, treatment, doctorId, diagnosisDate, no
           <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
             <div className="flex items-center gap-1">
               <User className="w-3.5 h-3.5 text-blue-400" />
-              Dr. {doctorId?.firstName} {doctorId?.lastName}
+              Dr. {typeof doctorId === 'object' && doctorId ? `${doctorId.firstName ?? ''} ${doctorId.lastName ?? ''}` : ''}
             </div>
             <div className="flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-teal-400" />

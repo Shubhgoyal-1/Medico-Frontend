@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppointmentCard } from '../cards/AppointmentCard';
 import {
-    Activity, Heart, Thermometer, Weight, ArrowRight, Calendar, Pill,
-    TrendingUp, Sparkles, ChevronLeft, ChevronRight, Lightbulb, ShieldCheck
+    ArrowRight, Calendar, Pill,
+    TrendingUp, Sparkles, Lightbulb
 } from 'lucide-react';
 import { useMedications } from '../../../hooks/useMedications';
 import { useAppointments } from '../../../hooks/useAppointments';

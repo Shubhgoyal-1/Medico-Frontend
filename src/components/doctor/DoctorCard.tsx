@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { X, Calendar, Clock, MapPin, Award, IndianRupee, Stethoscope, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { X, Calendar, MapPin, Award, IndianRupee, Stethoscope, CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { useForm } from "react-hook-form";

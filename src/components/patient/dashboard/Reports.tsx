@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { X, ClipboardList, Upload, FileUp, AlertCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { ReportCard } from "../cards/ReportCard";
 import { useReports } from "@/hooks/useReports";

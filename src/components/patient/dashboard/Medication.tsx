@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MedicationCard } from '../cards/MedicationCard'
 import { useMedications } from '../../../hooks/useMedications';
 import { Search, Pill, X, ChevronLeft, ChevronRight } from "lucide-react";
