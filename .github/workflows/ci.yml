@@ -1,0 +1,29 @@
+name: CI
+
+# Lint, type-check, build and audit dependencies on every push and pull request,
+# plus weekly so newly published vulnerabilities are caught even without code changes.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check and build
+        run: npm run build
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate

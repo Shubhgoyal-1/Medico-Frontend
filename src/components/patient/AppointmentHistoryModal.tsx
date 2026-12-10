@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { History, X, CheckCircle2, Stethoscope, Calendar, IndianRupee, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { API } from '@/config/api';
+import type { PopulatedAppointment } from '@/types';
 
 interface AppointmentHistoryModalProps {
   isOpen: boolean;
@@ -9,7 +10,7 @@ interface AppointmentHistoryModalProps {
 }
 
 export function AppointmentHistoryModal({ isOpen, onClose }: AppointmentHistoryModalProps) {
-  const [history, setHistory] = useState<any[]>([]);
+  const [history, setHistory] = useState<PopulatedAppointment[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export function AppointmentHistoryModal({ isOpen, onClose }: AppointmentHistoryM
               <p className="text-xs text-gray-400">Completed doctor appointments will appear here automatically.</p>
             </div>
           ) : (
-            history.map((app: any) => {
+            history.map((app) => {
               const doctorObj = typeof app.doctorId === 'object' ? app.doctorId : null;
               const doctorName = doctorObj
                 ? `Dr. ${doctorObj.firstName} ${doctorObj.lastName}`

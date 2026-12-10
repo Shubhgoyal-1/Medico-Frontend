@@ -11,6 +11,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ImageCropperModal } from '@/components/ImageCropperModal';
 import { useUserProfile } from '@/context/UserProfileContext';
+import { apiErrorMessage } from "@/lib/auth";
+import type { PopulatedAppointment } from '@/types';
 
 export default function PatientProfile() {
   const { patient, status, setPatient } = useUserProfile();
@@ -18,7 +20,7 @@ export default function PatientProfile() {
   const [activeTab, setActiveTab] = useState<'profile' | 'history'>('profile');
 
   // Finished appointments history state
-  const [finishedAppointments, setFinishedAppointments] = useState<any[]>([]);
+  const [finishedAppointments, setFinishedAppointments] = useState<PopulatedAppointment[]>([]);
   const [loadingFinished, setLoadingFinished] = useState(true);
 
   // Avatar upload & cropper state
@@ -102,8 +104,8 @@ export default function PatientProfile() {
         setPatient(res.data.data);
       }
       toast.success('Profile picture cropped and updated successfully!');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to upload cropped avatar');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to upload cropped avatar'));
     } finally {
       setUploadingAvatar(false);
       setCropperOpen(false);
@@ -132,8 +134,8 @@ export default function PatientProfile() {
       }
       toast.success(`Allergy "${trimmed}" added successfully!`);
       setNewAllergy('');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to add allergy');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to add allergy'));
     } finally {
       setAddingAllergy(false);
     }
@@ -151,8 +153,8 @@ export default function PatientProfile() {
         setPatient(res.data.data);
       }
       toast.success(`Removed "${allergyToRemove}" from allergies`);
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to remove allergy');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to remove allergy'));
     }
   };
 
@@ -183,8 +185,8 @@ export default function PatientProfile() {
       );
       toast.success('Password updated successfully!');
       setPasswordData({ oldPassword: '', newPassword: '', confirmPassword: '' });
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to change password');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to change password'));
     } finally {
       setChangingPassword(false);
     }
@@ -356,7 +358,7 @@ export default function PatientProfile() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {finishedAppointments.map((app: any) => {
+                    {finishedAppointments.map((app) => {
                       const doctorObj = typeof app.doctorId === 'object' ? app.doctorId : null;
                       const doctorName = doctorObj
                         ? `Dr. ${doctorObj.firstName} ${doctorObj.lastName}`

@@ -1,88 +1,5 @@
 import React from 'react';
-// import { Patient } from '../dashboard/types';
-
-
-interface IMedicine {
-  _id: string;
-  name: string;
-  sideEffects: string;
-  notRecommendedFor: string;
-}
-interface IMedication {
-  _id: string;
-  medicationId: IMedicine;
-  dosage: string;
-  frequency: string;
-  time: string;
-  prescribedBy?: string;
-  prescribedTo?: string;
-  startDate?: string;
-  endDate?: string;
-  active?: boolean;
-}
-// Medical Report type
-interface IMedicalReport {
-  _id: string;
-  patientId: string;
-  reportName: string;
-  reportFileUri: string;
-  notes?: string;
-  doctorName?: string;
-  doctorId?: string;
-  attentionNeed?: "Critical" | "Minor" | "Normal";
-  createdAt?: string;
-  updatedAt?: string;
-}
-interface IMedicalHistory {
-  condition: string,
-  diagnosisDate: string,
-  notes: string,
-  treatment: string,
-  resolved: string,
-  doctorId: {
-    _id: string,
-    firstName: string,
-    lastName: string
-  }
-}
-// Patient type
-interface Patient {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  dob: string;
-  gender: string;
-  bloodGroup: string;
-  allergies?: string;
-  aadharNo?: string;
-  fullAddress?: {
-    houseNumber: string;
-    address: string;
-    landmark: string;
-    city: string;
-    state: string;
-  };
-  isVerified: boolean;
-  medicalHistory: IMedicalHistory[];
-  appointments: string[];
-  medications: IMedication[];
-  medicalReports: IMedicalReport[];
-  avatarUrl?: string;
-}
-// Appointment type
-interface AppointmentType {
-  _id: string;
-  patientId: Patient;
-  doctorId: string;
-  date: string;
-  time: string;
-  number: number;
-  status: string;
-  isFinished: boolean;
-}
-
+import type { AppointmentType } from '@/types';
 
 interface AppointmentCardProps {
   appointment: AppointmentType;
@@ -91,8 +8,10 @@ interface AppointmentCardProps {
 }
 
 export const AppointmentMiniatureCard: React.FC<AppointmentCardProps> = ({ appointment, onClick, isSelected }) => {
-  const initials = appointment.patientId
-    ? `${appointment.patientId.firstName?.[0] ?? ''}${appointment.patientId.lastName?.[0] ?? ''}`.toUpperCase()
+  // patientId is the populated patient on the doctor's queue, but may be a bare id.
+  const patient = typeof appointment.patientId === 'object' ? appointment.patientId : null;
+  const initials = patient
+    ? `${patient.firstName?.[0] ?? ''}${patient.lastName?.[0] ?? ''}`.toUpperCase()
     : 'P';
 
   return (
@@ -116,9 +35,9 @@ export const AppointmentMiniatureCard: React.FC<AppointmentCardProps> = ({ appoi
 
       {/* Avatar */}
       <div className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center overflow-hidden ring-1 ring-black/5 flex-shrink-0">
-        {appointment.patientId?.avatarUrl ? (
+        {patient?.avatarUrl ? (
           <img
-            src={appointment.patientId.avatarUrl}
+            src={patient.avatarUrl}
             alt="Patient Avatar"
             className="w-full h-full object-cover"
           />
@@ -129,7 +48,7 @@ export const AppointmentMiniatureCard: React.FC<AppointmentCardProps> = ({ appoi
 
       {/* Name */}
       <span className="truncate font-semibold flex-1">
-        {appointment.patientId?.firstName} {appointment.patientId?.lastName}
+        {patient?.firstName} {patient?.lastName}
       </span>
     </div>
   );

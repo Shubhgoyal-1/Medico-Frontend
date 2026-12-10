@@ -16,6 +16,7 @@ interface Hospital {
 }
 
 import { API } from "@/config/api";
+import { apiErrorMessage } from "@/lib/auth";
 // const hospital =
 // {
 //     _id: "1",
@@ -51,8 +52,8 @@ export function Hospital() {
                 const doctorRes = await axios.get(`${API}/getDoctorByHospital`, { params: { id } });
                 setHospital(hospitalRes.data.data);
                 setDoctors(doctorRes.data.data || []);
-            } catch (err: any) {
-                setError(err.response?.data?.message || "Failed to fetch hospital details");
+            } catch (err) {
+                setError(apiErrorMessage(err, "Failed to fetch hospital details"));
             } finally {
                 setLoading(false);
             }

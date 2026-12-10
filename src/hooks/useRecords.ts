@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Record as MedicalRecord } from "@/components/patient/dashboard/types";
 import axios from "axios";
 
 import { API } from "@/config/api";
+import { apiErrorMessage } from "@/lib/auth";
 
 const recordsCache: Record<number, { data: MedicalRecord[]; total: number; totalPages: number }> = {};
 
@@ -14,7 +15,10 @@ export const useRecords = (initialPage: number = 1, limit: number = 10) => {
     const [loadingRecord, setLoadingRecord] = useState<boolean>(!recordsCache[initialPage]);
     const [errorRecord, setErrorRecord] = useState<string | null>(null);
 
-    const fetchRecords = async (targetPage: number, force: boolean = false) => {
+    const latestRequest = useRef(0);
+
+    const fetchRecords = useCallback(async (targetPage: number, force: boolean = false) => {
+        const requestId = ++latestRequest.current;
         if (!force && recordsCache[targetPage]) {
             setRecords(recordsCache[targetPage].data);
             setTotal(recordsCache[targetPage].total);
@@ -30,6 +34,7 @@ export const useRecords = (initialPage: number = 1, limit: number = 10) => {
                 params: { page: targetPage, limit },
                 withCredentials: true
             });
+            if (requestId !== latestRequest.current) return;
 
             let items: MedicalRecord[] = [];
             let totalCount = 0;
@@ -49,16 +54,17 @@ export const useRecords = (initialPage: number = 1, limit: number = 10) => {
             setRecords(items);
             setTotal(totalCount);
             setTotalPages(pagesCount);
-        } catch (error: any) {
-            setErrorRecord(error.response?.data?.message || "Failed to fetch health records");
+        } catch (error) {
+            if (requestId !== latestRequest.current) return;
+            setErrorRecord(apiErrorMessage(error, "Failed to fetch health records"));
         } finally {
-            setLoadingRecord(false);
+            if (requestId === latestRequest.current) setLoadingRecord(false);
         }
-    };
+    }, [limit]);
 
     useEffect(() => {
         fetchRecords(page);
-    }, [page]);
+    }, [page, fetchRecords]);
 
     const clearCache = () => {
         Object.keys(recordsCache).forEach((k) => delete recordsCache[Number(k)]);

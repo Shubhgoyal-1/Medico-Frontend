@@ -112,10 +112,14 @@ export function Reports() {
             </button>
           </div>
         )}
-        {reports?.map((report: any, index: number) => {
-          const formattedDate = new Date(report.reportDate).toLocaleDateString("en-US", {
-            weekday: "long", year: "numeric", month: "long", day: "numeric",
-          });
+        {reports?.map((report, index) => {
+          // Older reports may have no reportDate: fall back to the upload time.
+          const rawDate = report.reportDate || report.createdAt;
+          const formattedDate = rawDate
+            ? new Date(rawDate).toLocaleDateString("en-US", {
+                weekday: "long", year: "numeric", month: "long", day: "numeric",
+              })
+            : "Date not recorded";
           return <ReportCard key={index} {...report} reportDate={formattedDate} />;
         })}
 

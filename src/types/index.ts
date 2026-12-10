@@ -72,6 +72,11 @@ export interface Appointment {
 
 export type AppointmentType = Appointment;
 
+/** An appointment whose doctorId may be populated with any subset of the doctor's public fields. */
+export type PopulatedAppointment = Omit<Appointment, 'doctorId'> & {
+  doctorId: string | (Partial<Doctor> & { _id: string });
+};
+
 export interface Hospital {
   _id: string;
   name: string;
@@ -85,6 +90,7 @@ export interface Hospital {
 }
 
 export interface Record {
+  _id?: string;
   condition: string;
   diagnosisDate: string;
   notes?: string;

@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import { API } from "@/config/api";
 import { Appointment } from "@/types";
 import { AUTH_CHANGED_EVENT } from "@/lib/auth";
+import { apiErrorMessage } from "@/lib/auth";
 
 const appointmentsCache: Record<number, { data: Appointment[]; total: number; totalPages: number }> = {};
 
@@ -25,7 +26,10 @@ export const useAppointments = (initialPage: number = 1, limit: number = 10) => 
   const [loadingAppointment, setLoadingAppointment] = useState<boolean>(!appointmentsCache[initialPage]);
   const [errorAppointment, setErrorAppointment] = useState<string | null>(null);
 
-  const fetchAppointments = async (targetPage: number, force: boolean = false) => {
+  const latestRequest = useRef(0);
+
+  const fetchAppointments = useCallback(async (targetPage: number, force: boolean = false) => {
+    const requestId = ++latestRequest.current;
     if (!force && appointmentsCache[targetPage]) {
       setAppointments(appointmentsCache[targetPage].data);
       setTotal(appointmentsCache[targetPage].total);
@@ -41,6 +45,7 @@ export const useAppointments = (initialPage: number = 1, limit: number = 10) => 
         params: { page: targetPage, limit },
         withCredentials: true,
       });
+      if (requestId !== latestRequest.current) return;
 
       let items: Appointment[] = [];
       let totalCount = 0;
@@ -60,16 +65,17 @@ export const useAppointments = (initialPage: number = 1, limit: number = 10) => 
       setAppointments(items);
       setTotal(totalCount);
       setTotalPages(pagesCount);
-    } catch (err: any) {
-      setErrorAppointment(err.response?.data?.message || "Failed to fetch appointments");
+    } catch (err) {
+        if (requestId !== latestRequest.current) return;
+      setErrorAppointment(apiErrorMessage(err, "Failed to fetch appointments"));
     } finally {
-      setLoadingAppointment(false);
+      if (requestId === latestRequest.current) setLoadingAppointment(false);
     }
-  };
+  }, [limit]);
 
   useEffect(() => {
     fetchAppointments(page);
-  }, [page]);
+  }, [page, fetchAppointments]);
 
   const clearCache = () => {
     Object.keys(appointmentsCache).forEach((k) => delete appointmentsCache[Number(k)]);
@@ -82,7 +88,7 @@ export const useAppointments = (initialPage: number = 1, limit: number = 10) => 
     };
     window.addEventListener(APPOINTMENTS_INVALIDATED_EVENT, handleInvalidated);
     return () => window.removeEventListener(APPOINTMENTS_INVALIDATED_EVENT, handleInvalidated);
-  }, [page]);
+  }, [page, fetchAppointments]);
 
   return {
     appointments,

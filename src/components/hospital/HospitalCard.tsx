@@ -1,6 +1,12 @@
 import { Building2, MapPin, ArrowRight } from 'lucide-react';
 
-export function HospitalCard({ name, address, onClick }: any) {
+interface HospitalCardProps {
+    name: string;
+    address?: string;
+    onClick?: () => void;
+}
+
+export function HospitalCard({ name, address, onClick }: HospitalCardProps) {
     return (
         <div
             onClick={onClick}

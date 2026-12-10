@@ -4,7 +4,8 @@ import {
   AlertCircle, ShieldCheck, Trash2, ExternalLink, X, Loader2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { NotificationItem, timeAgo, useNotifications } from '@/context/NotificationContext';
+import { NotificationItem, useNotifications } from '@/context/NotificationContext';
+import { timeAgo } from '@/lib/timeAgo';
 
 interface NotificationsDropdownProps {
   isOpen: boolean;

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnalogWallClock } from "../AnalogClock";
-import { Patient } from "@/components/patient/dashboard/types";
 import { useUserProfile } from "@/context/UserProfileContext";
-import { TodoItem } from "../TodoModal";
+import type { TodoItem } from "@/features/doctor/TodoModal";
 import axios from "axios";
 import { API } from "@/config/api";
 import {
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { localDayKey } from "@/lib/appointmentStatus";
+import { apiErrorMessage } from "@/lib/auth";
 
 function TodayLabel() {
   const [now, setNow] = useState(() => new Date());
@@ -68,12 +68,16 @@ function TodoCountdown({ todo }: { todo: TodoItem }) {
   );
 }
 
+// getPatientsThisWeek returns patients, or entries wrapping a (possibly populated) patientId.
+type WeekPatient = { gender?: string | null };
+type WeekPatientEntry = WeekPatient & { patientId?: WeekPatient | string | null };
+
 type TodayStats = { total: number; completed: number; remaining: number; pending: number };
 
 export default function Overview() {
   const { doctor } = useUserProfile();
   const [todayStats, setTodayStats] = useState<TodayStats | null>(null);
-  const [thisWeekPatients, setThisWeekPatients] = useState<Patient[]>([]);
+  const [thisWeekPatients, setThisWeekPatients] = useState<WeekPatientEntry[]>([]);
   const [todos, setTodos] = useState<TodoItem[]>([]);
   const [newTodo, setNewTodo] = useState('');
   const [durationMinutes, setDurationMinutes] = useState('0');
@@ -92,9 +96,10 @@ export default function Overview() {
   useEffect(() => {
     fetchDoctorTodos();
 
-    const handleTodosUpdated = (e: any) => {
-      if (e.detail) {
-        setTodos(e.detail);
+    const handleTodosUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<TodoItem[]>).detail;
+      if (detail) {
+        setTodos(detail);
       } else {
         fetchDoctorTodos();
       }
@@ -137,7 +142,7 @@ export default function Overview() {
           withCredentials: true,
         });
         setTodayStats(res.data?.data || null);
-      } catch (error) {
+      } catch {
         setTodayStats(null);
       }
     };
@@ -178,8 +183,8 @@ export default function Overview() {
       }
       setNewTodo('');
       setDurationMinutes('0');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to add task');
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Failed to add task'));
     }
   };
 
@@ -191,9 +196,7 @@ export default function Overview() {
         window.dispatchEvent(new CustomEvent('todos-updated', { detail: res.data.data }));
       }
     } catch (err) {
-      setTodos((prev) =>
-        prev.map((t) => (t._id === id || t.id === id ? { ...t, done: !t.done } : t))
-      );
+      toast.error(apiErrorMessage(err, 'Failed to update task'));
     }
   };
 
@@ -206,25 +209,22 @@ export default function Overview() {
         toast.info('Task removed');
       }
     } catch (err) {
-      setTodos((prev) => prev.filter((t) => t._id !== id && t.id !== id));
+      toast.error(apiErrorMessage(err, 'Failed to remove task'));
     }
   };
 
   const patientList = thisWeekPatients
-    .map((item: any) => (typeof item?.patientId === 'object' && item.patientId !== null ? item.patientId : item))
+    .map((item): WeekPatient => (typeof item?.patientId === 'object' && item.patientId !== null ? item.patientId : item))
     .filter(Boolean);
 
-  const realMaleCount = patientList.filter((p: any) => p?.gender?.toString().toLowerCase() === 'male').length;
-  const realFemaleCount = patientList.filter((p: any) => p?.gender?.toString().toLowerCase() === 'female').length;
-  const realTotalCount = patientList.length;
+  // Real counts only: with no patients the chart shows 0 (empty ring), never placeholder figures.
+  // Patients with another or unrecorded gender count toward the total but neither slice.
+  const displayMale = patientList.filter((p) => String(p?.gender ?? '').toLowerCase() === 'male').length;
+  const displayFemale = patientList.filter((p) => String(p?.gender ?? '').toLowerCase() === 'female').length;
+  const displayTotal = patientList.length;
 
-  // Use real counts if available, otherwise sample proportions for smooth presentation
-  const displayTotal = realTotalCount > 0 ? realTotalCount : 10;
-  const displayMale = realTotalCount > 0 ? realMaleCount : 6;
-  const displayFemale = realTotalCount > 0 ? realFemaleCount : 4;
-
-  const malePercent = Math.round((displayMale / displayTotal) * 100);
-  const femalePercent = 100 - malePercent;
+  const malePercent = displayTotal > 0 ? Math.round((displayMale / displayTotal) * 100) : 0;
+  const femalePercent = displayTotal > 0 ? Math.round((displayFemale / displayTotal) * 100) : 0;
 
   const initials = doctor
     ? `${doctor.firstName?.[0] ?? ''}${doctor.lastName?.[0] ?? ''}`.toUpperCase()

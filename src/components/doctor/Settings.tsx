@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { API } from '@/config/api';
 import { useUserProfile } from '@/context/UserProfileContext';
+import { apiErrorMessage } from "@/lib/auth";
 
 export default function Settings() {
   const { doctor, status, setDoctor } = useUserProfile();
@@ -53,8 +54,8 @@ export default function Settings() {
         });
       }
       toast.success('Doctor preferences & auto-confirm settings saved to database!');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to update preferences');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to update preferences'));
     } finally {
       setSaving(false);
     }

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useUserProfile } from '@/context/UserProfileContext';
+import { apiErrorMessage } from "@/lib/auth";
 
 export default function Account() {
   const { doctor, status, setDoctor } = useUserProfile();
@@ -73,8 +74,8 @@ export default function Account() {
       setDoctor(updatedDoctor);
       toast.success("Doctor profile updated successfully!");
       setIsEditing(false);
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to update profile");
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Failed to update profile"));
     } finally {
       setSaving(false);
     }

@@ -39,8 +39,9 @@ export function Appointments() {
     const navigate = useNavigate();
 
     React.useEffect(() => {
-        const handleStatusChanged = (e: any) => {
-            if (e.detail) {
+        const handleStatusChanged = (event: Event) => {
+            const detail = (event as CustomEvent<unknown>).detail;
+            if (detail) {
                 refetch();
             }
         };

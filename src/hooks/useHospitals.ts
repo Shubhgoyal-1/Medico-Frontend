@@ -11,6 +11,7 @@ interface Hospital {
   city: string;
 }
 import { API } from "@/config/api";
+import { apiErrorMessage } from "@/lib/auth";
 
 export function useHospitals(state: string, city: string) {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
@@ -29,8 +30,8 @@ export function useHospitals(state: string, city: string) {
         });
         console.log(res)
         setHospitals(res.data.data || []);
-      } catch (err: any) {
-        setError(err.response?.data?.message || "Failed to fetch hospitals");
+      } catch (err) {
+        setError(apiErrorMessage(err, "Failed to fetch hospitals"));
       } finally {
         setLoading(false);
       }

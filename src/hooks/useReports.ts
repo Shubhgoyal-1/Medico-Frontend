@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Report } from "@/components/patient/dashboard/types";
 import axios from "axios";
 
 import { API } from "@/config/api";
+import { apiErrorMessage } from "@/lib/auth";
 
 const reportsCache: Record<number, { data: Report[]; total: number; totalPages: number }> = {};
 
@@ -14,7 +15,10 @@ export const useReports = (initialPage: number = 1, limit: number = 10) => {
     const [loadingReport, setLoadingReport] = useState<boolean>(!reportsCache[initialPage]);
     const [errorReport, setErrorReport] = useState<string | null>(null);
 
-    const fetchReports = async (targetPage: number, force: boolean = false) => {
+    const latestRequest = useRef(0);
+
+    const fetchReports = useCallback(async (targetPage: number, force: boolean = false) => {
+        const requestId = ++latestRequest.current;
         if (!force && reportsCache[targetPage]) {
             setReports(reportsCache[targetPage].data);
             setTotal(reportsCache[targetPage].total);
@@ -30,6 +34,7 @@ export const useReports = (initialPage: number = 1, limit: number = 10) => {
                 params: { page: targetPage, limit },
                 withCredentials: true
             });
+            if (requestId !== latestRequest.current) return;
 
             let items: Report[] = [];
             let totalCount = 0;
@@ -49,16 +54,17 @@ export const useReports = (initialPage: number = 1, limit: number = 10) => {
             setReports(items);
             setTotal(totalCount);
             setTotalPages(pagesCount);
-        } catch (error: any) {
-            setErrorReport(error.response?.data?.message || "Failed to fetch medical reports");
+        } catch (error) {
+            if (requestId !== latestRequest.current) return;
+            setErrorReport(apiErrorMessage(error, "Failed to fetch medical reports"));
         } finally {
-            setLoadingReport(false);
+            if (requestId === latestRequest.current) setLoadingReport(false);
         }
-    };
+    }, [limit]);
 
     useEffect(() => {
         fetchReports(page);
-    }, [page]);
+    }, [page, fetchReports]);
 
     const clearCache = () => {
         Object.keys(reportsCache).forEach((k) => delete reportsCache[Number(k)]);

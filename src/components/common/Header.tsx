@@ -35,7 +35,9 @@ export function Header() {
       } else {
         await axios.post(`${API}/logout`, {}, { withCredentials: true });
       }
-    } catch (_) {}
+    } catch {
+      // Server logout failing (e.g. expired session) must not block clearing the local session.
+    }
     clearSession();
     navigate('/signin', { replace: true });
   };

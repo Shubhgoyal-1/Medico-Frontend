@@ -19,9 +19,10 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // Context files export their hook next to the provider (standard React pattern).
       'react-refresh/only-export-components': [
         'warn',
-        { allowConstantExport: true },
+        { allowConstantExport: true, allowExportNames: ['useNotifications', 'useSocket', 'useUserProfile'] },
       ],
     },
   }

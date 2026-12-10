@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import { API } from "@/config/api";
 import { PatientMedication } from "@/types";
 import { AUTH_CHANGED_EVENT } from "@/lib/auth";
+import { apiErrorMessage } from "@/lib/auth";
 
 type MedicationStatus = "all" | "active";
 
@@ -26,7 +27,10 @@ export function useMedications(initialPage: number = 1, limit: number = 10, stat
     const [loadingMedication, setLoadingMedication] = useState<boolean>(!medicationsCache[initialKey]);
     const [errorMedication, setErrorMedication] = useState<string | null>(null);
 
-    const fetchMedications = async (targetPage: number, force: boolean = false) => {
+    const latestRequest = useRef(0);
+
+    const fetchMedications = useCallback(async (targetPage: number, force: boolean = false) => {
+        const requestId = ++latestRequest.current;
         const key = cacheKey(status, targetPage);
         if (!force && medicationsCache[key]) {
             setMedications(medicationsCache[key].data);
@@ -43,6 +47,7 @@ export function useMedications(initialPage: number = 1, limit: number = 10, stat
                 params: { page: targetPage, limit, status },
                 withCredentials: true
             });
+            if (requestId !== latestRequest.current) return;
 
             let items: PatientMedication[] = [];
             let totalCount = 0;
@@ -62,16 +67,17 @@ export function useMedications(initialPage: number = 1, limit: number = 10, stat
             setMedications(items);
             setTotal(totalCount);
             setTotalPages(pagesCount);
-        } catch (err: any) {
-            setErrorMedication(err.response?.data?.message || "Failed to fetch medications");
+        } catch (err) {
+            if (requestId !== latestRequest.current) return;
+            setErrorMedication(apiErrorMessage(err, "Failed to fetch medications"));
         } finally {
-            setLoadingMedication(false);
+            if (requestId === latestRequest.current) setLoadingMedication(false);
         }
-    };
+    }, [limit, status]);
 
     useEffect(() => {
         fetchMedications(page);
-    }, [page, status]);
+    }, [page, status, fetchMedications]);
 
     const clearCache = () => {
         Object.keys(medicationsCache).forEach((k) => delete medicationsCache[k]);

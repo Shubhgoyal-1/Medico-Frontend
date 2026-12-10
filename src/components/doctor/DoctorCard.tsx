@@ -6,6 +6,22 @@ import { useForm } from "react-hook-form";
 
 import { API } from "@/config/api";
 import { invalidateAppointments } from "@/hooks/useAppointments";
+import { apiErrorMessage } from "@/lib/auth";
+import type { Doctor } from "@/types";
+
+interface DoctorCardProps {
+    name: string;
+    avatarUrl?: string;
+    specialization: string;
+    experience: number;
+    doctorId: string;
+    fees: number;
+    hospital?: Doctor["workplace"];
+}
+
+interface BookingForm {
+    date: string;
+}
 
 export function DoctorCard({
     name,
@@ -15,11 +31,11 @@ export function DoctorCard({
     doctorId,
     fees,
     hospital,
-}: any) {
+}: DoctorCardProps) {
     const [showModal, setShowModal] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm();
+    const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<BookingForm>();
     const selectedDate = watch("date");
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -31,7 +47,7 @@ export function DoctorCard({
         setValue("date", d.toISOString().split('T')[0], { shouldValidate: true });
     };
 
-    const bookAppointment = async (data: any) => {
+    const bookAppointment = async (data: BookingForm) => {
         setIsSubmitting(true);
         try {
             await axios.post(`${API}/appointment/addAppointment`, {
@@ -51,9 +67,9 @@ export function DoctorCard({
                 </div>
             );
             setShowModal(false);
-        } catch (err: any) {
+        } catch (err) {
             console.error(err);
-            toast.error(err?.response?.data?.message || "Failed to book appointment");
+            toast.error(apiErrorMessage(err, "Failed to book appointment"));
         } finally {
             setIsSubmitting(false);
         }
