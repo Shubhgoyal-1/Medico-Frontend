@@ -1,3 +1,1 @@
-export * from './common/ImageCropperModal';
-import { ImageCropperModal } from './common/ImageCropperModal';
-export default ImageCropperModal;
+export { ImageCropperModal, ImageCropperModal as default } from './common/ImageCropperModal';

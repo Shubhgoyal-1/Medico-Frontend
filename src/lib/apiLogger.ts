@@ -7,6 +7,31 @@ declare module 'axios' {
   }
 }
 
+const SENSITIVE_KEYS = /pass(word)?|otp|token|secret|authorization|cookie/i;
+
+// Mask values of sensitive fields so credentials never reach the console.
+function redact(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redact);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, SENSITIVE_KEYS.test(k) ? '[redacted]' : redact(v)])
+    );
+  }
+  return value;
+}
+
+function redactBody(body: unknown): unknown {
+  if (typeof body === 'string') {
+    try {
+      return redact(JSON.parse(body));
+    } catch {
+      return body;
+    }
+  }
+  return redact(body);
+}
+
+// Development-only request/response logger. Call it behind `import.meta.env.DEV`.
 export function initApiLogger() {
   console.log(
     '%c 🛠️ Medico Client API Debugging Enabled ',
@@ -17,11 +42,6 @@ export function initApiLogger() {
   axios.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
       config.metadata = { startTime: performance.now() };
-
-      const token = localStorage.getItem('token');
-      if (token && !config.headers.Authorization) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
 
       const method = (config.method || 'GET').toUpperCase();
       const url = config.url || '';
@@ -37,14 +57,14 @@ export function initApiLogger() {
       if (config.params) console.log('🔍 Query Params:', config.params);
       if (config.data) {
         if (config.data instanceof FormData) {
-          const formEntries: Record<string, any> = {};
+          const formEntries: Record<string, FormDataEntryValue> = {};
           config.data.forEach((val, key) => { formEntries[key] = val; });
-          console.log('📦 Body (FormData):', formEntries);
+          console.log('📦 Body (FormData):', redact(formEntries));
         } else {
-          console.log('📦 Body (JSON):', config.data);
+          console.log('📦 Body (JSON):', redactBody(config.data));
         }
       }
-      console.log('⚙️ Options:', { withCredentials: config.withCredentials, headers: config.headers });
+      console.log('⚙️ Options:', { withCredentials: config.withCredentials, headers: redact({ ...config.headers }) });
       console.groupEnd();
 
       return config;
@@ -73,7 +93,7 @@ export function initApiLogger() {
       );
       console.log('📊 Status:', status, response.statusText);
       console.log('⚡ Execution Time:', `${duration}ms`);
-      console.log('📥 Response Payload:', response.data);
+      console.log('📥 Response Payload:', redact(response.data));
       console.groupEnd();
 
       return response;
@@ -96,11 +116,6 @@ export function initApiLogger() {
       console.log('⚠️ Error Message:', error.message);
       console.log('📊 Status Code:', status);
       console.log('⚡ Execution Time:', `${duration}ms`);
-      if (status === 401 && !url.includes('login') && !url.includes('register')) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('userRole');
-      }
-
       console.groupEnd();
 
       return Promise.reject(error);
@@ -124,7 +139,7 @@ export function initApiLogger() {
     console.log('⏰ Timestamp:', new Date().toLocaleTimeString());
     console.log('🔗 URL:', url);
     console.log('📄 Method:', method);
-    if (init?.body) console.log('📦 Body:', init.body);
+    if (init?.body) console.log('📦 Body:', redactBody(init.body));
     console.groupEnd();
 
     try {

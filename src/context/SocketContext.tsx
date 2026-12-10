@@ -34,15 +34,15 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     newSocket.on('disconnect', () => setIsConnected(false));
     newSocket.on('connect_error', () => setIsConnected(false));
 
-    newSocket.on('appointment_request', (data: any) => {
+    newSocket.on('appointment_request', (data: unknown) => {
       window.dispatchEvent(new CustomEvent('new-appointment-request', { detail: data }));
     });
 
-    newSocket.on('appointment_updated', (data: any) => {
+    newSocket.on('appointment_updated', (data: unknown) => {
       window.dispatchEvent(new CustomEvent('doctor-appointments-changed', { detail: data }));
     });
 
-    newSocket.on('appointment_status_updated', (data: any) => {
+    newSocket.on('appointment_status_updated', (data: unknown) => {
       window.dispatchEvent(new CustomEvent('appointment-status-changed', { detail: data }));
     });
 

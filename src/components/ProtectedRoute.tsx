@@ -1,3 +1,1 @@
-export * from './common/ProtectedRoute';
-import { ProtectedRoute } from './common/ProtectedRoute';
-export default ProtectedRoute;
+export { ProtectedRoute, ProtectedRoute as default } from './common/ProtectedRoute';

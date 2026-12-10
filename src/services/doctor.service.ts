@@ -6,7 +6,9 @@ export const doctorService = {
     if (cached) {
       try {
         return JSON.parse(cached);
-      } catch (_) {}
+      } catch {
+        // Corrupt cache: fall through and refetch the profile.
+      }
     }
     const res = await apiClient.get('/doctor/getDoctorProfile');
     if (res.data?.data) {
@@ -70,7 +72,9 @@ export const doctorService = {
   logout: async () => {
     try {
       await apiClient.post('/doctor/logout');
-    } catch (_) {}
+    } catch {
+      // Server logout failing must not block clearing the local session.
+    }
     sessionStorage.removeItem('doctor_profile');
     localStorage.removeItem('token');
     localStorage.removeItem('userRole');

@@ -7,7 +7,8 @@ import { API } from "@/config/api";
 import { AppointmentType } from "@/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { UserX } from "lucide-react";
-import { clearSession } from "@/lib/auth";
+import { apiErrorMessage, clearSession } from "@/lib/auth";
+import { toast } from "sonner";
 
 const Overview = lazy(() => import("@/components/doctor/dashboard/Overview"));
 const Appointment = lazy(() => import("@/components/doctor/Appointment"));
@@ -41,7 +42,7 @@ export default function Dashboard() {
       const res = await axios.get(`${API}/doctor/getAppointments`, { withCredentials: true });
       const queue = Array.isArray(res.data?.data) ? res.data.data.filter(Boolean) : [];
       setAppointments(queue);
-    } catch (err) {
+    } catch {
       setAppointments([]);
     }
   }, []);
@@ -59,8 +60,9 @@ export default function Dashboard() {
 
     fetchAppointments();
 
-    const handleNewAppointment = (e: any) => {
-      if (e.detail) {
+    const handleNewAppointment = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      if (detail) {
         fetchAppointments();
       }
     };
@@ -93,10 +95,8 @@ export default function Dashboard() {
       );
       setCurrentIndex((prev) => (prev > 0 ? prev - 1 : 0));
     } catch (error) {
-      setAppointments(prev =>
-        prev.filter((_, index) => index !== currentIndex)
-      );
-      setCurrentIndex((prev) => (prev > 0 ? prev - 1 : 0));
+      // Keep the appointment in the queue: it was not finished on the server.
+      toast.error(apiErrorMessage(error, "Could not finish this appointment. Please try again."));
     }
   };
 
@@ -108,7 +108,9 @@ export default function Dashboard() {
   const handleLogout = async () => {
     try {
       await axios.post(`${API}/doctor/logout`, {}, { withCredentials: true });
-    } catch (_) {}
+    } catch {
+      // Server logout failing (e.g. expired session) must not block clearing the local session.
+    }
     clearSession();
     navigate('/signin', { replace: true });
   };

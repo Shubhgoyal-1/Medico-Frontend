@@ -42,6 +42,7 @@ type DoctorFormData = {
 };
 
 import { DOCTOR_API as API } from "@/config/api";
+import { apiErrorMessage, apiErrorStatus } from "@/lib/auth";
 
 export default function DoctorRegister() {
     const navigate = useNavigate();
@@ -104,17 +105,16 @@ export default function DoctorRegister() {
             const response = await axios.post(`${API}/registerDoctor`, data, {
                 withCredentials: true,
             });
-            console.log(response)
 
             if (response.status === 201) {
                 toast.success("Registration successful");
                 navigate(`/otpVerify/doctor/${encodeURIComponent(data.email)}`);
             }
-        } catch (error: any) {
-            if (error.response?.status === 409) {
+        } catch (error) {
+            if (apiErrorStatus(error) === 409) {
                 toast.error("User with this email/phone/Aadhar already exists!");
             } else {
-                toast.error(error.response?.data?.message || "Registration failed");
+                toast.error(apiErrorMessage(error, "Registration failed"));
             }
         } finally {
             setIsSubmitting(false);

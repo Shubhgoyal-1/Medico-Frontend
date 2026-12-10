@@ -137,7 +137,7 @@ export function Sidebar({ onMenuChange, appointments, onSelectAppointment, curre
                       return (
                         <AppointmentMiniatureCard
                           key={appt._id || originalIndex}
-                          appointment={appt as any}
+                          appointment={appt}
                           onClick={() => onSelectAppointment(originalIndex >= 0 ? originalIndex : 0)}
                           isSelected={currentIndex === originalIndex}
                         />

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { API } from "@/config/api";
 import { AppointmentType, IMedicine, IMedication } from "@/types";
 import { formatAppointmentDay, normalizeStatus } from "@/lib/appointmentStatus";
+import { apiErrorMessage } from "@/lib/auth";
 
 interface Props {
   appointment: AppointmentType;
@@ -35,7 +36,7 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
       try {
         const res = await axios.get(`${API}/medication/getMedication`);
         setMedications(res.data.data || []);
-      } catch (err: any) {
+      } catch (err) {
         console.error(err);
       }
     };
@@ -54,7 +55,7 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
     });
   }, [medications, medicineSearch]);
 
-  const getPatientIdStr = (p: any) => (typeof p === 'object' && p ? p._id : (typeof p === 'string' ? p : ''));
+  const getPatientIdStr = (p: AppointmentType['patientId'] | null | undefined) => (typeof p === 'object' && p ? p._id : (typeof p === 'string' ? p : ''));
 
   const today = new Date().toISOString().split("T")[0];
   const [recordFormData, setRecordFormData] = useState({
@@ -89,9 +90,9 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
         },
       });
       onChanged();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving record:", err);
-      toast.error(err?.response?.data?.message || "Failed to save record");
+      toast.error(apiErrorMessage(err, "Failed to save record"));
     }
   };
 
@@ -169,9 +170,9 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
       setSelectedMedication(null);
       setMedicineSearch("");
       onChanged();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error saving medication:", error);
-      toast.error(error?.response?.data?.message || "Failed to save medication");
+      toast.error(apiErrorMessage(error, "Failed to save medication"));
     }
   };
 
@@ -185,8 +186,8 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
       toast.success(status === "Cancelled" ? "Appointment cancelled. The patient has been notified." : "Appointment confirmed.");
       setConfirmCancel(false);
       onChanged();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Could not update this appointment");
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Could not update this appointment"));
     } finally {
       setUpdatingStatus(false);
     }
@@ -356,7 +357,9 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
               </div>
 
               {typeof appointment.patientId === 'object' && appointment.patientId?.medications && appointment.patientId.medications.length > 0 ? (
-                appointment.patientId.medications.map((med: any) => (
+                appointment.patientId.medications
+                  .filter((med): med is IMedication => typeof med === 'object' && med !== null)
+                  .map((med) => (
                   <div
                     key={med._id}
                     className={`cursor-pointer transition-all ${
@@ -568,7 +571,7 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
 
             {typeof appointment.patientId === 'object' && appointment.patientId?.medicalReports && appointment.patientId.medicalReports.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {appointment.patientId.medicalReports.map((report: any) => {
+                {appointment.patientId.medicalReports.map((report) => {
                   const noteKey = report.reportUniqueId || report._id;
                   const draft = reportNotes[noteKey] ?? report.notes ?? "";
                   const saving = savingReportId === noteKey;
@@ -616,8 +619,8 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
                             }, { withCredentials: true });
                             toast.success("Report notes saved");
                             onChanged();
-                          } catch (error: any) {
-                            toast.error(error?.response?.data?.message || "Failed to save report notes");
+                          } catch (error) {
+                            toast.error(apiErrorMessage(error, "Failed to save report notes"));
                           } finally {
                             setSavingReportId(null);
                           }
@@ -661,8 +664,8 @@ export default function Appointment({ appointment, onFinish, onChanged }: Props)
             {!isEditingReport && (
               <div className="space-y-3">
                 {typeof appointment.patientId === 'object' && appointment.patientId?.medicalHistory && appointment.patientId.medicalHistory.length > 0 ? (
-                  appointment.patientId.medicalHistory.map((record: any) => (
-                    <HealthRecord key={record._id || record.doctorId?._id || Math.random()} {...record} />
+                  appointment.patientId.medicalHistory.map((record, index) => (
+                    <HealthRecord key={record._id || `${record.condition}-${record.diagnosisDate}-${index}`} {...record} />
                   ))
                 ) : (
                   <div className="p-8 text-center text-gray-400">

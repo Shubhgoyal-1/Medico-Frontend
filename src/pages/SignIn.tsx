@@ -14,7 +14,7 @@ interface SignInFormData {
   rememberMe: boolean;
 }
 import { PATIENT_API, DOCTOR_API } from "@/config/api";
-import { apiErrorMessage, clearSession, notifyAuthChanged } from "@/lib/auth";
+import { apiErrorMessage, apiErrorStatus, clearSession, notifyAuthChanged } from "@/lib/auth";
 
 export default function SignIn() {
   const [userType, setUserType] = useState<UserType>("patient");
@@ -44,8 +44,8 @@ export default function SignIn() {
       notifyAuthChanged();
       toast.success("Login successful");
       navigate(userType === "patient" ? "/patient/dashboard" : "/doctor/dashboard", { replace: true });
-    } catch (error: any) {
-      const status = error.response?.status;
+    } catch (error) {
+      const status = apiErrorStatus(error);
       if (status === 401 || status === 404) {
         toast.error("Invalid email or password");
       } else {

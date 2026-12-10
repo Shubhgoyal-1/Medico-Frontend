@@ -4,7 +4,7 @@ import { Record } from './patient/dashboard/types';
 
 export function HealthRecord({ condition, treatment, doctorId, diagnosisDate, notes, resolved }: Record) {
   const [expanded, setExpanded] = useState(false);
-  const isResolved = resolved === 'true' || resolved === true as any;
+  const isResolved = resolved === 'true' || resolved === true;
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 hover:border-blue-200 transition-all duration-200 hover:shadow-md overflow-hidden">

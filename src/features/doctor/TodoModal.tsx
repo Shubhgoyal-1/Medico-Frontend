@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { doctorService } from '@/services/doctor.service';
+import { apiErrorMessage } from "@/lib/auth";
 
 export interface TodoItem {
   _id: string;
@@ -94,8 +95,8 @@ export function TodoDropdown({ isOpen, onClose }: TodoDropdownProps) {
       toast.success('Clinical task added to server');
       setNewText('');
       setDurationMinutes('0');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to add task');
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Failed to add task'));
     }
   };
 
@@ -105,9 +106,7 @@ export function TodoDropdown({ isOpen, onClose }: TodoDropdownProps) {
       const data = await doctorService.toggleTodo(id);
       setTodos(data);
     } catch (err) {
-      setTodos((prev) =>
-        prev.map((t) => (t._id === id || t.id === id ? { ...t, done: !t.done } : t))
-      );
+      toast.error(apiErrorMessage(err, 'Failed to update task'));
     }
   };
 
@@ -118,7 +117,7 @@ export function TodoDropdown({ isOpen, onClose }: TodoDropdownProps) {
       setTodos(data);
       toast.info('Task removed');
     } catch (err) {
-      setTodos((prev) => prev.filter((t) => t._id !== id && t.id !== id));
+      toast.error(apiErrorMessage(err, 'Failed to remove task'));
       toast.info('Task removed');
     }
   };
@@ -147,8 +146,8 @@ export function TodoDropdown({ isOpen, onClose }: TodoDropdownProps) {
       toast.success('Task updated');
       setEditingId(null);
       setEditText('');
-    } catch (err: any) {
-      toast.error('Failed to update task');
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Failed to update task'));
     }
   };
 

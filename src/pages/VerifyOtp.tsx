@@ -44,7 +44,7 @@ function VerifyOtp() {
             await axios.post(endpoint, { email: decodedEmail, otp: data.otp.trim() });
             toast.success("Account verified. You can sign in now.");
             navigate('/signin');
-        } catch (error: any) {
+        } catch (error) {
             toast.error(apiErrorMessage(error, "OTP verification failed"));
         }
     };
@@ -56,7 +56,7 @@ function VerifyOtp() {
             await axios.post(endpoint, { email: decodedEmail });
             toast.success("A new code is on its way to your email");
             setCooldown(RESEND_COOLDOWN_SECONDS);
-        } catch (error: any) {
+        } catch (error) {
             toast.error(apiErrorMessage(error, "Could not resend the code"));
         } finally {
             setResending(false);

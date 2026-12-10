@@ -92,7 +92,7 @@ export function Records() {
                         <p className="text-sm text-gray-400">Your health records will appear here once added by your doctor.</p>
                     </div>
                 )}
-                {records?.map((record: any, index: number) => {
+                {records?.map((record, index) => {
                     const formattedDate = new Date(record.diagnosisDate).toLocaleDateString("en-US", {
                         weekday: "long", year: "numeric", month: "long", day: "numeric",
                     });

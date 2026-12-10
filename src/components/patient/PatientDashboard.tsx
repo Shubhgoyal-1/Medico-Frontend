@@ -77,7 +77,9 @@ export function PatientDashboard() {
             setWaterGlasses(0);
             localStorage.setItem(storageKey, JSON.stringify({ count: 0, date: currentToday }));
           }
-        } catch (_) {}
+        } catch {
+          // Ignore a corrupt saved value; it is overwritten on the next update.
+        }
       }
     }, 30000); // check every 30s
 
